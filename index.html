@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ethannixon.me — Portfolio Prototypes</title>
+  <meta name="description" content="Choose between four bold dark editorial portfolio prototypes for ethannixon.me." />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #0b0b0c; --card: #121316; --ink: #f4f2ee; --muted: #8b8d94; --dim: #555860;
+      --line: rgba(244,242,238,0.12); --accent: #e04f33;
+      --serif: Georgia, "Iowan Old Style", serif;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+      --ease: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    html, body { background: var(--bg); color: var(--ink); font-family: var(--sans); min-height: 100vh; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; text-decoration: none; }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: clamp(40px, 7vw, 88px) clamp(20px, 4vw, 48px); }
+    .kicker { font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); margin-bottom: 16px; }
+    h1 { font-family: var(--serif); font-weight: 400; font-size: clamp(2.6rem, 6vw, 4.8rem); line-height: 0.96; letter-spacing: -0.03em; margin-bottom: 18px; }
+    .lead { max-width: 58ch; color: var(--muted); font-size: 16px; line-height: 1.65; margin-bottom: 44px; }
+    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+    .card {
+      background: var(--card); border: 1px solid var(--line); padding: 28px;
+      display: flex; flex-direction: column; justify-content: space-between; min-height: 240px;
+      transition: border-color 220ms var(--ease), transform 260ms var(--ease);
+    }
+    .card:hover { border-color: var(--ink); transform: translateY(-3px); }
+    .num { font-family: var(--mono); font-size: 11px; color: var(--dim); letter-spacing: 0.12em; display: flex; justify-content: space-between; margin-bottom: 24px; }
+    .swatch { width: 14px; height: 14px; border: 1px solid rgba(255,255,255,0.2); }
+    h2 { font-family: var(--serif); font-weight: 400; font-size: 28px; letter-spacing: -0.02em; margin-bottom: 10px; }
+    p { color: var(--muted); font-size: 14px; line-height: 1.6; margin-bottom: 22px; }
+    .go { font-family: var(--mono); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink); }
+    footer { margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--line); font-family: var(--mono); font-size: 11px; color: var(--dim); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
+    @media (max-width: 720px) { .grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <div class="kicker">ethannixon.me · Prototype Lab</div>
+    <h1>Four Dark Editorial Directions</h1>
+    <p class="lead">Each prototype showcases <strong>PayCycle</strong>, <strong>Fragside</strong>, and <strong>FRAGBOSS</strong> with per-project telemetry (live GitHub PR/commit counts plus Cloudflare Analytics and future beacon slots). Open any direction to compare layout, motion, and interactive previews.</p>
+
+    <section class="grid">
+      <a class="card" href="./prototypes/01-monograph.html">
+        <div>
+          <div class="num"><span>PROTOTYPE 01</span><span class="swatch" style="background:#e04f33;"></span></div>
+          <h2>Editorial Monograph</h2>
+          <p>Oversized serif masthead, matte obsidian canvas, vermilion editorial accent, expandable dossier rows with inline live PayCycle simulator and Fragside spray-pattern canvas.</p>
+        </div>
+        <span class="go">Launch Monograph →</span>
+      </a>
+
+      <a class="card" href="./prototypes/02-kinetic-index.html">
+        <div>
+          <div class="num"><span>PROTOTYPE 02</span><span class="swatch" style="background:#c9ff3b;"></span></div>
+          <h2>Kinetic Index</h2>
+          <p>Swiss brutalist split-screen with sticky left index rail, keyboard 1–3 switching, electric chartreuse micro-accent, and Preview / Telemetry / Cloudflare Hook tabs.</p>
+        </div>
+        <span class="go">Launch Kinetic Index →</span>
+      </a>
+
+      <a class="card" href="./prototypes/03-specimen-gallery.html">
+        <div>
+          <div class="num"><span>PROTOTYPE 03</span><span class="swatch" style="background:#c8a27a;"></span></div>
+          <h2>Specimen Gallery</h2>
+          <p>Exhibition-style horizontal plate gallery with champagne-sand ink, bronze accents, and a dramatic keyboard-navigable Case Study Theater drawer.</p>
+        </div>
+        <span class="go">Launch Gallery →</span>
+      </a>
+
+      <a class="card" href="./prototypes/04-signal-workbench.html">
+        <div>
+          <div class="num"><span>PROTOTYPE 04</span><span class="swatch" style="background:#f5a623;"></span></div>
+          <h2>Signal Workbench</h2>
+          <p>Precision instrument console featuring a clean per-project telemetry matrix above an interactive live sandbox and JSON beacon contract viewer.</p>
+        </div>
+        <span class="go">Launch Workbench →</span>
+      </a>
+    </section>
+
+    <footer>
+      <span>Hosted on Cloudflare Pages · ethannixon.me</span>
+      <span>GitHub: EthanNixon-mascot/ethannixon.me</span>
+    </footer>
+  </main>
+</body>
+</html>

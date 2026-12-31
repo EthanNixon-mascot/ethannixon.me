@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ethan Nixon — Kinetic Index (Prototype 02)</title>
+  <meta name="description" content="Swiss brutalist dark editorial split-screen portfolio prototype for ethannixon.me with keyboard-driven live project previews." />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #0a0a0b;
+      --rail: #0e0e10;
+      --surface: #131417;
+      --ink: #fafafa;
+      --muted: #8a8d96;
+      --dim: #555861;
+      --line: #202228;
+      --accent: #c9ff3b;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+      --ease: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    html, body { background: var(--bg); color: var(--ink); font-family: var(--sans); -webkit-font-smoothing: antialiased; min-height: 100vh; }
+    button { font: inherit; color: inherit; background: none; border: none; cursor: pointer; }
+    a { color: inherit; text-decoration: none; }
+
+    .shell { display: grid; grid-template-columns: 380px 1fr; min-height: 100vh; }
+
+    /* Left Sticky Rail */
+    .rail {
+      background: var(--rail);
+      border-right: 1px solid var(--line);
+      padding: 28px 28px 24px;
+      display: flex; flex-direction: column; justify-content: space-between;
+      position: sticky; top: 0; height: 100vh; overflow-y: auto;
+    }
+    .rail-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .wordmark { font-size: 13px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; }
+    .proto-tag { font-family: var(--mono); font-size: 10px; color: var(--muted); border: 1px solid var(--line); padding: 4px 8px; }
+
+    .rail-intro { margin: 36px 0 28px; }
+    .rail-intro h1 { font-size: clamp(2.1rem, 3.2vw, 3rem); font-weight: 600; line-height: 0.96; letter-spacing: -0.04em; margin-bottom: 14px; }
+    .rail-intro p { font-size: 13.5px; color: var(--muted); line-height: 1.55; }
+
+    .filter-row { display: flex; gap: 6px; margin-bottom: 16px; border-bottom: 1px solid var(--line); padding-bottom: 14px; }
+    .f-pill { font-family: var(--mono); font-size: 11px; padding: 5px 10px; color: var(--muted); border: 1px solid transparent; transition: all 160ms var(--ease); }
+    .f-pill.active, .f-pill:hover { color: var(--ink); border-color: var(--line); background: var(--surface); }
+
+    .index-list { display: flex; flex-direction: column; gap: 4px; }
+    .idx-item {
+      width: 100%; text-align: left; padding: 14px 14px; border: 1px solid transparent;
+      display: grid; grid-template-columns: 28px 1fr auto; gap: 10px; align-items: center;
+      transition: background 180ms var(--ease), border-color 180ms var(--ease);
+    }
+    .idx-item:hover { background: rgba(255,255,255,0.03); }
+    .idx-item.active { background: var(--surface); border-color: var(--line); }
+    .idx-key { font-family: var(--mono); font-size: 11px; color: var(--dim); }
+    .idx-item.active .idx-key { color: var(--accent); }
+    .idx-name { font-size: 17px; font-weight: 500; letter-spacing: -0.02em; }
+    .idx-sub { font-family: var(--mono); font-size: 10px; color: var(--dim); text-transform: uppercase; letter-spacing: 0.06em; margin-top: 2px; }
+    .idx-pr { font-family: var(--mono); font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+    .rail-foot {
+      margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--line);
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      font-family: var(--mono); font-size: 10px; color: var(--dim); text-transform: uppercase; letter-spacing: 0.08em;
+    }
+    .rail-foot a:hover { color: var(--ink); }
+
+    /* Right Stage */
+    .stage { padding: clamp(24px, 4vw, 48px); display: flex; flex-direction: column; gap: 28px; min-width: 0; }
+    .stage-head {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 20px;
+      padding-bottom: 24px; border-bottom: 1px solid var(--line);
+    }
+    .stage-kicker { font-family: var(--mono); font-size: 11px; color: var(--accent); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 8px; }
+    .stage-title { font-size: clamp(2.4rem, 5.2vw, 4.4rem); font-weight: 600; letter-spacing: -0.045em; line-height: 0.94; }
+
+    .view-switch { display: flex; border: 1px solid var(--line); }
+    .vs-btn {
+      font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em;
+      padding: 10px 16px; color: var(--muted); transition: all 160ms var(--ease);
+    }
+    .vs-btn + .vs-btn { border-left: 1px solid var(--line); }
+    .vs-btn.active { background: var(--ink); color: var(--bg); }
+
+    /* Per-project metrics strip */
+    .metrics-strip { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--line); }
+    .m-cell { padding: 18px 20px; background: var(--rail); }
+    .m-cell + .m-cell { border-left: 1px solid var(--line); }
+    .m-label { font-family: var(--mono); font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--dim); margin-bottom: 8px; }
+    .m-val { font-family: var(--mono); font-size: clamp(1.2rem, 2vw, 1.75rem); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+    .m-val.subtle { font-size: 13px; color: var(--muted); letter-spacing: 0; }
+    .m-sub { font-family: var(--mono); font-size: 10px; color: var(--dim); margin-top: 4px; }
+
+    /* Main interactive viewport */
+    .viewport {
+      flex: 1; min-height: 360px; border: 1px solid var(--line); background: var(--surface);
+      padding: clamp(20px, 3vw, 32px); display: flex; flex-direction: column; gap: 20px;
+      animation: fadeUp 260ms var(--ease);
+    }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+    .vp-bar { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--line); padding-bottom: 14px; font-family: var(--mono); font-size: 11px; color: var(--muted); }
+    .vp-grid { display: grid; grid-template-columns: 1.3fr 0.9fr; gap: 24px; align-items: start; }
+    .sim-box { background: var(--bg); border: 1px solid var(--line); padding: 18px; }
+    .bill-line { display: flex; justify-content: space-between; padding: 11px 0; border-bottom: 1px solid var(--line); font-size: 13px; align-items: center; }
+    .bill-line:last-child { border-bottom: none; }
+    .toggle-btn { font-family: var(--mono); font-size: 10px; border: 1px solid var(--line); padding: 5px 10px; color: var(--muted); }
+    .toggle-btn.done { color: var(--bg); background: var(--accent); border-color: var(--accent); }
+    pre.code {
+      background: var(--bg); border: 1px solid var(--line); padding: 18px;
+      font-family: var(--mono); font-size: 12px; color: #d4d7de; overflow-x: auto; line-height: 1.65;
+    }
+    .tags { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tag { font-family: var(--mono); font-size: 11px; color: var(--muted); border: 1px solid var(--line); padding: 5px 10px; }
+    .portrait-strip {
+      display: flex; justify-content: space-between; align-items: center; gap: 16px;
+      padding: 16px 20px; border: 1px solid var(--line); background: var(--rail); font-size: 13px; color: var(--muted);
+    }
+    .portrait-thumb {
+      width: 44px; height: 44px; border: 1px dashed var(--dim); flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center; font-family: var(--mono); font-size: 10px; color: var(--dim);
+    }
+
+    @media (max-width: 960px) {
+      .shell { grid-template-columns: 1fr; }
+      .rail { position: relative; height: auto; border-right: none; border-bottom: 1px solid var(--line); }
+      .metrics-strip { grid-template-columns: repeat(2, 1fr); }
+      .m-cell:nth-child(3) { border-left: none; border-top: 1px solid var(--line); }
+      .m-cell:nth-child(4) { border-top: 1px solid var(--line); }
+      .vp-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 560px) {
+      .metrics-strip { grid-template-columns: 1fr; }
+      .m-cell + .m-cell { border-left: none; border-top: 1px solid var(--line); }
+      .view-switch { width: 100%; }
+      .vs-btn { flex: 1; padding: 10px 8px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * { animation: none !important; transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside class="rail">
+      <div>
+        <div class="rail-top">
+          <span class="wordmark">Ethan Nixon</span>
+          <span class="proto-tag">PROTO 02 · INDEX</span>
+        </div>
+        <div class="rail-intro">
+          <h1>Selected<br/>Engineering.</h1>
+          <p>Press <strong>1–3</strong> or use the index to switch live interactive previews and per-project telemetry.</p>
+        </div>
+        <div class="filter-row">
+          <button class="f-pill active" data-f="all">All</button>
+          <button class="f-pill" data-f="personal">Personal</button>
+          <button class="f-pill" data-f="company">Company</button>
+        </div>
+        <div class="index-list" id="idx-list"></div>
+      </div>
+      <div class="rail-foot">
+        <a href="../index.html">← All Prototypes</a>
+        <span>ethannixon.me</span>
+      </div>
+    </aside>
+
+    <main class="stage">
+      <div class="stage-head">
+        <div>
+          <div class="stage-kicker" id="st-kicker"></div>
+          <h2 class="stage-title" id="st-title"></h2>
+        </div>
+        <div class="view-switch" role="tablist">
+          <button class="vs-btn active" data-view="preview" role="tab">Preview</button>
+          <button class="vs-btn" data-view="telemetry" role="tab">Telemetry</button>
+          <button class="vs-btn" data-view="beacon" role="tab">Cloudflare Hook</button>
+        </div>
+      </div>
+
+      <div class="metrics-strip" id="metrics-strip"></div>
+      <section class="viewport" id="viewport"></section>
+
+      <div class="portrait-strip">
+        <div style="display:flex; align-items:center; gap:14px;">
+          <div class="portrait-thumb">IMG</div>
+          <span><strong style="color:var(--ink);">Portrait slot ready</strong> — drop your photo here alongside a short client-facing availability line.</span>
+        </div>
+        <span style="font-family:var(--mono); font-size:11px; color:var(--dim);">Cloudflare Pages</span>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const projects = [
+      {
+        id: 'paycycle', key: '01', name: 'PayCycle', scope: 'personal',
+        scopeLabel: 'Personal · Private Repo · PWA',
+        prs: '6', commits: '11', active: 'Beacon ready', uniques: 'Cloudflare',
+        summary: 'Self-hosted budgeting PWA tracking upcoming pay-period bills and credit card additions with animated balances and SQLite persistence.',
+        stack: ['TypeScript', 'React 19', 'Motion', 'NumberFlow', 'Express', 'SQLite'],
+        bills: [
+          { n: 'Rent Allocation', a: 1120, paid: false },
+          { n: 'Fiber Internet', a: 79, paid: true },
+          { n: 'Credit Addition', a: 245, paid: false }
+        ],
+        beacon: `POST https://ethannixon.me/api/beacon\n{\n  "project": "paycycle",\n  "activeUsers": 14,\n  "uniqueVisitorsMonth": 82,\n  "source": "cloudflare"\n}`
+      },
+      {
+        id: 'fragside', key: '02', name: 'Fragside', scope: 'personal',
+        scopeLabel: 'Personal · Public Repos · 128-Tick FPS',
+        prs: '7', commits: '19', active: 'Beacon ready', uniques: 'Cloudflare',
+        summary: '1v1/2v2 tactical arena FPS (arena + arena2) combining Three.js, a 128 Hz authoritative Node server, binary WebSockets, and CS aim-first gunplay.',
+        stack: ['Three.js', 'TypeScript', '128 Hz Node', 'Binary WS', 'three-mesh-bvh'],
+        liveUrl: 'https://arena2.fragside.com',
+        beacon: `POST https://ethannixon.me/api/beacon\n{\n  "project": "fragside",\n  "activeUsers": 38,\n  "uniqueVisitorsMonth": 640,\n  "source": "cloudflare-analytics"\n}`
+      },
+      {
+        id: 'fragboss', key: '03', name: 'FRAGBOSS', scope: 'company',
+        scopeLabel: 'Company Work · Commercial Showcase',
+        prs: 'Private', commits: 'Org repo', active: 'Beacon ready', uniques: 'Cloudflare',
+        summary: 'Flagship company project slot. Ready for your NDA-safe public narrative, architecture highlights, screenshots, and commercial impact metrics.',
+        stack: ['Company Work', 'Case Study Slot', 'NDA-Safe', 'Beacon Ready'],
+        beacon: `POST https://ethannixon.me/api/beacon\n{\n  "project": "fragboss",\n  "activeUsers": null,\n  "uniqueVisitorsMonth": null,\n  "source": "manual-or-cloudflare"\n}`
+      }
+    ];
+
+    let filter = 'all';
+    let current = projects[0];
+    let view = 'preview';
+    let tickRate = 128;
+
+    function renderList() {
+      const list = document.getElementById('idx-list');
+      list.innerHTML = '';
+      projects.filter(p => filter === 'all' || p.scope === filter).forEach(p => {
+        const b = document.createElement('button');
+        b.className = 'idx-item' + (p.id === current.id ? ' active' : '');
+        b.innerHTML = `<span class="idx-key">${p.key}</span><div><div class="idx-name">${p.name}</div><div class="idx-sub">${p.scope}</div></div><span class="idx-pr">${p.prs === 'Private' ? 'PR: —' : p.prs + ' PRs'}</span>`;
+        b.addEventListener('click', () => { current = p; renderAll(); });
+        list.appendChild(b);
+      });
+    }
+
+    function renderAll() {
+      renderList();
+      document.getElementById('st-kicker').textContent = current.scopeLabel;
+      document.getElementById('st-title').textContent = current.name;
+
+      document.getElementById('metrics-strip').innerHTML = `
+        <div class="m-cell"><div class="m-label">GitHub PRs</div><div class="m-val ${current.prs==='Private'?'subtle':''}">${current.prs}</div><div class="m-sub">${current.id==='fragside'?'6 arena + 1 arena2':'Per-project count'}</div></div>
+        <div class="m-cell"><div class="m-label">Commits</div><div class="m-val ${current.commits==='Org repo'?'subtle':''}">${current.commits}</div><div class="m-sub">GitHub API synced</div></div>
+        <div class="m-cell"><div class="m-label">Active Users</div><div class="m-val subtle">${current.active}</div><div class="m-sub">Future beacon hook</div></div>
+        <div class="m-cell"><div class="m-label">Monthly Uniques</div><div class="m-val subtle">${current.uniques}</div><div class="m-sub">Cloudflare slot</div></div>
+      `;
+
+      const vp = document.getElementById('viewport');
+      if (view === 'telemetry') {
+        vp.innerHTML = `
+          <div class="vp-bar"><span>TELEMETRY CONTRACT · ${current.name.toUpperCase()}</span><span>Cloudflare Workers Ready</span></div>
+          <p style="color:var(--muted); max-width:60ch; line-height:1.7;">Each project exposes its own stats directly on ethannixon.me. Pull requests come from GitHub, while active users and unique monthly visitors stay cleanly separated until Cloudflare Analytics or project beacons are connected.</p>
+          <div class="tags">${current.stack.map(s => `<span class="tag">${s}</span>`).join('')}</div>
+        `;
+      } else if (view === 'beacon') {
+        vp.innerHTML = `
+          <div class="vp-bar"><span>FUTURE BEACON PAYLOAD</span><span>Example schema (not live counts)</span></div>
+          <pre class="code">${current.beacon}</pre>
+          <p style="color:var(--muted); font-size:13px;">Drop a single 6-line beacon or Cloudflare GraphQL query in a Worker to hydrate ${current.name}'s card automatically.</p>
+        `;
+      } else if (current.id === 'paycycle') {
+        const due = current.bills.filter(b => !b.paid).reduce((s, b) => s + b.a, 0);
+        vp.innerHTML = `
+          <div class="vp-bar"><span>INTERACTIVE PAY-PERIOD PREVIEW</span><span>Click to mark bills paid</span></div>
+          <div class="vp-grid">
+            <div class="sim-box">
+              <div style="font-family:var(--mono); font-size:11px; color:var(--dim); margin-bottom:12px;">REMAINING DUE: <strong style="color:var(--accent); font-size:16px;">$${due.toFixed(2)}</strong></div>
+              <div id="k-bills"></div>
+            </div>
+            <div>
+              <p style="color:var(--muted); line-height:1.65; margin-bottom:18px;">${current.summary}</p>
+              <div class="tags">${current.stack.map(s => `<span class="tag">${s}</span>`).join('')}</div>
+            </div>
+          </div>`;
+        const kb = document.getElementById('k-bills');
+        current.bills.forEach((b, i) => {
+          const row = document.createElement('div');
+          row.className = 'bill-line';
+          row.innerHTML = `<span style="${b.paid?'text-decoration:line-through;color:var(--dim);':''}">${b.n} — $${b.a}</span><button class="toggle-btn ${b.paid?'done':''}">${b.paid?'PAID':'MARK PAID'}</button>`;
+          row.querySelector('button').addEventListener('click', () => { current.bills[i].paid = !current.bills[i].paid; renderAll(); });
+          kb.appendChild(row);
+        });
+      } else if (current.id === 'fragside') {
+        vp.innerHTML = `
+          <div class="vp-bar"><span>SERVER TICK SIMULATION</span><span>Toggle 64 Hz vs 128 Hz</span></div>
+          <div class="vp-grid">
+            <div class="sim-box">
+              <div style="display:flex; gap:8px; margin-bottom:16px;">
+                <button class="toggle-btn ${tickRate===64?'done':''}" id="t64">64 Hz</button>
+                <button class="toggle-btn ${tickRate===128?'done':''}" id="t128">128 Hz</button>
+              </div>
+              <div style="font-family:var(--mono); font-size:12px; color:var(--muted); margin-bottom:8px;">Frame Interval: <strong style="color:var(--ink);">${(1000/tickRate).toFixed(2)} ms</strong></div>
+              <div style="height:10px; background:var(--surface); border:1px solid var(--line); overflow:hidden;">
+                <div style="height:100%; width:${tickRate===128?'100%':'50%'}; background:var(--accent); transition:width 260ms var(--ease);"></div>
+              </div>
+              <div style="font-family:var(--mono); font-size:11px; color:var(--dim); margin-top:12px;">Live deployment: arena2.fragside.com</div>
+            </div>
+            <div>
+              <p style="color:var(--muted); line-height:1.65; margin-bottom:18px;">${current.summary}</p>
+              <div class="tags">${current.stack.map(s => `<span class="tag">${s}</span>`).join('')}</div>
+            </div>
+          </div>`;
+        document.getElementById('t64').addEventListener('click', () => { tickRate = 64; renderAll(); });
+        document.getElementById('t128').addEventListener('click', () => { tickRate = 128; renderAll(); });
+      } else {
+        vp.innerHTML = `
+          <div class="vp-bar"><span>COMPANY CASE STUDY SLOT</span><span>FRAGBOSS</span></div>
+          <div class="vp-grid">
+            <div class="sim-box">
+              <div style="font-family:var(--mono); font-size:11px; color:var(--accent); margin-bottom:8px;">COMMERCIAL WORK</div>
+              <p style="color:var(--ink); font-size:15px; line-height:1.6;">Reserve this stage for FRAGBOSS architecture diagrams, product screenshots, and public metrics cleared for client viewing.</p>
+            </div>
+            <div>
+              <p style="color:var(--muted); line-height:1.65; margin-bottom:18px;">${current.summary}</p>
+              <div class="tags">${current.stack.map(s => `<span class="tag">${s}</span>`).join('')}</div>
+            </div>
+          </div>`;
+      }
+    }
+
+    document.querySelectorAll('.f-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        filter = btn.dataset.f;
+        document.querySelectorAll('.f-pill').forEach(b => b.classList.toggle('active', b === btn));
+        const visible = projects.filter(p => filter === 'all' || p.scope === filter);
+        if (!visible.some(p => p.id === current.id)) current = visible[0];
+        renderAll();
+      });
+    });
+
+    document.querySelectorAll('.vs-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        view = btn.dataset.view;
+        document.querySelectorAll('.vs-btn').forEach(b => b.classList.toggle('active', b === btn));
+        renderAll();
+      });
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (['1','2','3'].includes(e.key)) {
+        const idx = Number(e.key) - 1;
+        if (projects[idx]) { current = projects[idx]; renderAll(); }
+      }
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>
