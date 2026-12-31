@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ethan Nixon — Signal Workbench (Prototype 04)</title>
+  <meta name="description" content="Precision instrument dark editorial portfolio prototype for ethannixon.me with per-project telemetry matrix and interactive live sandbox." />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #090b0e;
+      --panel: #0f1217;
+      --ink: #f0f3f6;
+      --muted: #7c8794;
+      --dim: #4c5561;
+      --line: #1d222a;
+      --accent: #f5a623;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+      --ease: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    html, body { background: var(--bg); color: var(--ink); font-family: var(--sans); -webkit-font-smoothing: antialiased; min-height: 100vh; }
+    button { font: inherit; color: inherit; background: none; border: none; cursor: pointer; }
+    a { color: inherit; text-decoration: none; }
+
+    .wrap { max-width: 1320px; margin: 0 auto; padding: 0 clamp(20px, 4vw, 48px); }
+    header { border-bottom: 1px solid var(--line); }
+    .nav { height: 60px; display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+    .brand { font-family: var(--mono); font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; font-weight: 600; }
+    .brand em { font-style: normal; color: var(--accent); margin-left: 8px; }
+    .nav a { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+    .nav a:hover { color: var(--ink); }
+
+    .hero { padding: clamp(40px, 7vw, 84px) 0 36px; display: grid; grid-template-columns: 1.4fr 0.8fr; gap: 32px; align-items: end; }
+    .hero h1 { font-size: clamp(2.6rem, 6.4vw, 5.4rem); font-weight: 600; letter-spacing: -0.045em; line-height: 0.92; }
+    .hero p { color: var(--muted); font-size: 15px; line-height: 1.65; }
+
+    /* Clean telemetry matrix */
+    .matrix { border: 1px solid var(--line); margin-bottom: 28px; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 680px; }
+    th {
+      text-align: left; padding: 12px 18px; border-bottom: 1px solid var(--line);
+      font-family: var(--mono); font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--dim);
+      background: var(--panel);
+    }
+    td { padding: 18px; border-bottom: 1px solid var(--line); font-size: 14px; vertical-align: middle; }
+    tbody tr { cursor: pointer; transition: background 160ms var(--ease); }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: rgba(255,255,255,0.025); }
+    tbody tr.selected { background: var(--panel); box-shadow: inset 3px 0 0 var(--accent); }
+    .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+    .proj-name { font-weight: 600; font-size: 16px; }
+    .proj-scope { font-family: var(--mono); font-size: 10px; color: var(--dim); text-transform: uppercase; letter-spacing: 0.08em; margin-top: 3px; }
+    .pill-muted { font-family: var(--mono); font-size: 11px; color: var(--muted); border: 1px solid var(--line); padding: 4px 8px; display: inline-block; }
+
+    /* Interactive Sandbox below */
+    .sandbox { border: 1px solid var(--line); background: var(--panel); margin-bottom: 48px; }
+    .sb-head {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+      padding: 14px 20px; border-bottom: 1px solid var(--line); font-family: var(--mono); font-size: 11px; color: var(--muted);
+    }
+    .sb-head strong { color: var(--ink); }
+    .sb-tabs { display: flex; gap: 16px; }
+    .sb-tab { color: var(--muted); padding: 4px 0; border-bottom: 2px solid transparent; font-family: var(--mono); font-size: 11px; }
+    .sb-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+    .sb-body { padding: clamp(20px, 3vw, 32px); display: grid; grid-template-columns: 1.25fr 0.85fr; gap: 28px; align-items: start; }
+    .slider-wrap { background: var(--bg); border: 1px solid var(--line); padding: 20px; }
+    .slider-wrap label { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 11px; color: var(--muted); margin-bottom: 10px; }
+    .slider-wrap input[type="range"] { width: 100%; accent-color: var(--accent); margin-bottom: 18px; }
+    .readout-big { font-family: var(--mono); font-size: clamp(1.8rem, 3.2vw, 2.6rem); color: var(--ink); font-variant-numeric: tabular-nums; }
+    .code-block { background: var(--bg); border: 1px solid var(--line); padding: 18px; font-family: var(--mono); font-size: 12px; line-height: 1.65; color: #c7d0dc; overflow-x: auto; }
+
+    footer { padding: 24px 0 40px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; font-family: var(--mono); font-size: 11px; color: var(--dim); }
+
+    @media (max-width: 900px) {
+      .hero, .sb-body { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap nav">
+      <span class="brand">ETHAN NIXON <em>// PROTO 04</em></span>
+      <a href="../index.html">← All Prototypes</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <h1>Work, measured<br/>by the project.</h1>
+      <p>Minimalist console-inspired showcase where prospective clients inspect each shipped product directly alongside its own GitHub PR count, Cloudflare Analytics slot, and future beacon endpoint.</p>
+    </section>
+
+    <section class="matrix" aria-label="Per-project telemetry matrix">
+      <table>
+        <thead>
+          <tr>
+            <th>Project</th>
+            <th>Category</th>
+            <th>GitHub PRs</th>
+            <th>Commits</th>
+            <th>Active Users</th>
+            <th>Monthly Uniques</th>
+          </tr>
+        </thead>
+        <tbody id="matrix-body"></tbody>
+      </table>
+    </section>
+
+    <section class="sandbox">
+      <div class="sb-head">
+        <span>SELECTED: <strong id="sb-name">PAYCYCLE</strong></span>
+        <div class="sb-tabs">
+          <button class="sb-tab active" data-t="preview">Live Preview</button>
+          <button class="sb-tab" data-t="beacon">Beacon Contract</button>
+        </div>
+      </div>
+      <div class="sb-body" id="sb-body"></div>
+    </section>
+  </main>
+
+  <footer class="wrap">
+    <span>ethannixon.me · Prototype 04 — Signal Workbench</span>
+    <span>Cloudflare Pages + Future Beacon API</span>
+  </footer>
+
+  <script>
+    const rows = [
+      {
+        id: 'paycycle', name: 'PayCycle', scope: 'Personal · PWA',
+        prs: '6', commits: '11', active: 'Beacon ready', uniques: 'Cloudflare',
+        desc: 'Self-hosted budgeting PWA built with React 19, TypeScript, Motion, NumberFlow, Express, and SQLite. Test the interactive paycheck buffer calculator below.',
+        json: `{\n  "project": "paycycle",\n  "repo": "EthanNixon-mascot/paycycle",\n  "prs": 6,\n  "commits": 11,\n  "activeUsers": null,\n  "uniqueVisitorsMonth": null,\n  "source": "cloudflare_pending"\n}`
+      },
+      {
+        id: 'fragside', name: 'Fragside', scope: 'Personal · 128-Tick FPS',
+        prs: '7', commits: '19', active: 'Beacon ready', uniques: 'Cloudflare',
+        desc: 'Authoritative 128 Hz multiplayer tactical FPS (fragside-arena + fragside-arena2) with Three.js client and deterministic CS aim-first gunplay.',
+        json: `{\n  "project": "fragside",\n  "repos": ["fragside-arena", "fragside-arena2"],\n  "prs": 7,\n  "commits": 19,\n  "liveUrl": "https://arena2.fragside.com",\n  "activeUsers": null,\n  "uniqueVisitorsMonth": null\n}`
+      },
+      {
+        id: 'fragboss', name: 'FRAGBOSS', scope: 'Company Work',
+        prs: 'Private org', commits: '—', active: 'Beacon ready', uniques: 'Cloudflare',
+        desc: 'Dedicated company showcase slot ready for your approved case study brief, product visuals, and public client-safe telemetry.',
+        json: `{\n  "project": "fragboss",\n  "scope": "company",\n  "prs": null,\n  "activeUsers": null,\n  "uniqueVisitorsMonth": null,\n  "source": "manual_or_beacon"\n}`
+      }
+    ];
+    let selected = rows[0];
+    let tab = 'preview';
+    let paycheck = 3200;
+    let bills = 1363;
+
+    function renderMatrix() {
+      const tb = document.getElementById('matrix-body');
+      tb.innerHTML = '';
+      rows.forEach(r => {
+        const tr = document.createElement('tr');
+        tr.className = r.id === selected.id ? 'selected' : '';
+        tr.innerHTML = `
+          <td><div class="proj-name">${r.name}</div><div class="proj-scope">${r.scope}</div></td>
+          <td class="mono" style="color:var(--muted);">${r.id==='fragboss'?'Company':'Personal'}</td>
+          <td class="mono">${r.prs}</td>
+          <td class="mono">${r.commits}</td>
+          <td><span class="pill-muted">${r.active}</span></td>
+          <td><span class="pill-muted">${r.uniques}</span></td>
+        `;
+        tr.addEventListener('click', () => { selected = r; render(); });
+        tb.appendChild(tr);
+      });
+    }
+
+    function renderSandbox() {
+      document.getElementById('sb-name').textContent = selected.name.toUpperCase();
+      const body = document.getElementById('sb-body');
+      if (tab === 'beacon') {
+        body.innerHTML = `
+          <pre class="code-block">${selected.json}</pre>
+          <div>
+            <p style="color:var(--muted); line-height:1.7; font-size:14px;">This exact JSON contract plugs cleanly into a <strong>Cloudflare Pages Function</strong>. GitHub PR counts refresh automatically on a cache TTL, and your future project beacons populate <code>activeUsers</code> and <code>uniqueVisitorsMonth</code> per project.</p>
+          </div>`;
+      } else if (selected.id === 'paycycle') {
+        const left = paycheck - bills;
+        body.innerHTML = `
+          <div class="slider-wrap">
+            <label><span>Paycheck Amount</span><span id="lbl-inc">$${paycheck.toLocaleString()}</span></label>
+            <input id="rng-inc" type="range" min="1500" max="6000" step="100" value="${paycheck}" />
+            <label><span>Scheduled Bills</span><span id="lbl-bill">$${bills.toLocaleString()}</span></label>
+            <input id="rng-bill" type="range" min="400" max="3500" step="25" value="${bills}" />
+            <div style="font-family:var(--mono); font-size:10px; color:var(--dim); text-transform:uppercase; letter-spacing:0.1em; margin-bottom:4px;">Safe to spend</div>
+            <div class="readout-big" id="lbl-left" style="color:${left>=0?'var(--accent)':'#e04f33'};">$${left.toLocaleString()}</div>
+          </div>
+          <div>
+            <p style="color:var(--muted); line-height:1.7; font-size:15px;">${selected.desc}</p>
+          </div>`;
+        const upd = () => {
+          paycheck = Number(document.getElementById('rng-inc').value);
+          bills = Number(document.getElementById('rng-bill').value);
+          const l = paycheck - bills;
+          document.getElementById('lbl-inc').textContent = `$${paycheck.toLocaleString()}`;
+          document.getElementById('lbl-bill').textContent = `$${bills.toLocaleString()}`;
+          const el = document.getElementById('lbl-left');
+          el.textContent = `$${l.toLocaleString()}`;
+          el.style.color = l >= 0 ? 'var(--accent)' : '#e04f33';
+        };
+        document.getElementById('rng-inc').addEventListener('input', upd);
+        document.getElementById('rng-bill').addEventListener('input', upd);
+      } else if (selected.id === 'fragside') {
+        body.innerHTML = `
+          <div class="slider-wrap">
+            <div style="font-family:var(--mono); font-size:11px; color:var(--accent); margin-bottom:10px;">AUTHORITATIVE TICK BUDGET</div>
+            <div class="readout-big">7.81 ms</div>
+            <p style="color:var(--muted); font-size:13px; margin-top:10px;">Per-room 128 Hz Node <code>worker_threads</code> simulation with binary WebSocket snapshots and deterministic recoil recovery.</p>
+          </div>
+          <div>
+            <p style="color:var(--muted); line-height:1.7; font-size:15px;">${selected.desc}</p>
+          </div>`;
+      } else {
+        body.innerHTML = `
+          <div class="slider-wrap">
+            <div style="font-family:var(--mono); font-size:11px; color:var(--accent); margin-bottom:10px;">COMPANY CASE STUDY SLOT</div>
+            <div class="readout-big">FRAGBOSS</div>
+            <p style="color:var(--muted); font-size:13px; margin-top:10px;">Ready for NDA-safe public narrative, screenshots, and verified metrics.</p>
+          </div>
+          <div>
+            <p style="color:var(--muted); line-height:1.7; font-size:15px;">${selected.desc}</p>
+          </div>`;
+      }
+    }
+
+    function render() { renderMatrix(); renderSandbox(); }
+    document.querySelectorAll('.sb-tab').forEach(b => {
+      b.addEventListener('click', () => {
+        tab = b.dataset.t;
+        document.querySelectorAll('.sb-tab').forEach(x => x.classList.toggle('active', x === b));
+        renderSandbox();
+      });
+    });
+    render();
+  </script>
+</body>
+</html>
